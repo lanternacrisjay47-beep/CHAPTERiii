@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1-Minute Clicker Challenge</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .game-container {
+            text-align: center;
+            background: #1e293b;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+        }
+        h1 { margin-top: 0; color: #38bdf8; }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        #timer { color: #f43f5e; }
+        #score { color: #10b981; }
+        .game-area {
+            height: 200px;
+            background: #0f172a;
+            border-radius: 0.5rem;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #334155;
+        }
+        #target {
+            width: 40px;
+            height: 40px;
+            background: #38bdf8;
+            border-radius: 50%;
+            position: absolute;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 0 15px #38bdf8;
+            transition: transform 0.1s ease;
+        }
+        #target:active {
+            transform: scale(0.8);
+        }
+        button {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        button:hover { background: #059669; }
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(30, 41, 59, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 1rem;
+            z-index: 10;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <!-- Start/End Screen Overlay -->
+    <div id="overlay" class="overlay">
+        <h2 id="overlay-title">Ready for the Challenge?</h2>
+        <p id="overlay-desc">Click as many blue targets as you can in 60 seconds.</p>
+        <button id="start-btn" onclick="startGame()">Start Game</button>
+    </div>
+
+    <h1>Click Rush</h1>
+    <div class="stats">
+        <div>Time: <span id="timer">60</span>s</div>
+        <div>Score: <span id="score">0</span></div>
+    </div>
+    
+    <div class="game-area" id="game-area">
+        <div id="target" onclick="hitTarget()"></div>
+    </div>
+</div>
+
+<script>
+    let score = 0;
+    let timeLeft = 60;
+    let timerId = null;
+    let gameActive = false;
+
+    const target = document.getElementById('target');
+    const scoreDisplay = document.getElementById('score');
+    const timerDisplay = document.getElementById('timer');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlay-title');
+    const overlayDesc = document.getElementById('overlay-desc');
+    const startBtn = document.getElementById('start-btn');
+    const gameArea = document.getElementById('game-area');
+
+    function startGame() {
+        score = 0;
+        timeLeft = 60;
+        gameActive = true;
+        
+        scoreDisplay.textContent = score;
+        timerDisplay.textContent = timeLeft;
+        overlay.classList.add('hidden');
+        target.style.display = 'block';
+        
+        moveTarget();
+        
+        timerId = setInterval(() => {
+            timeLeft--;
+            timerDisplay.textContent = timeLeft;
+            
+            if (timeLeft <= 0) {
+                endGame();
+            }
+        }, 1000);
+    }
+
+    function moveTarget() {
+        if (!gameActive) return;
+        
+        // Keep target within the boundaries of the play area
+        const maxX = gameArea.clientWidth - target.clientWidth;
+        const maxY = gameArea.clientHeight - target.clientHeight;
+        
+        const randomX = Math.floor(Math.random() * maxX);
+        const randomY = Math.floor(Math.random() * maxY);
+        
+        target.style.left = randomX + 'px';
+        target.style.top = randomY + 'px';
+    }
+
+    function hitTarget() {
+        if (!gameActive) return;
+        score++;
+        scoreDisplay.textContent = score;
+        moveTarget();
+    }
+
+    function endGame() {
+        gameActive = false;
+        clearInterval(timerId);
+        target.style.display = 'none';
+        
+        overlayTitle.textContent = "Game Over!";
+        overlayDesc.textContent = `You scored ${score} points in 1 minute!`;
+        startBtn.textContent = "Play Again";
+        overlay.classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>
